@@ -502,12 +502,18 @@ Use /permission ${requiredLevel} or /permission-mode ask to enable prompts.`
   playPermissionSound();
   const choice = await ctx.ui.select(
     `Requires ${requiredInfo.icon} ${requiredInfo.label}`,
-    ["Allow once", `Allow all (${requiredInfo.icon} ${requiredInfo.label})`, "Cancel"]
+    ["Allow once", `Allow all ${requiredInfo.icon} ${requiredInfo.label} (session)`, `Allow all ${requiredInfo.icon} ${requiredInfo.label} (global)`, "Cancel"]
   );
 
   if (choice === "Allow once") return undefined;
 
-  if (choice === `Allow all (${requiredInfo.icon} ${requiredInfo.label})`) {
+  if (choice === `Allow all ${requiredInfo.icon} ${requiredInfo.label} (session)`) {
+    setLevel(state, requiredLevel, false, ctx);
+    ctx.ui.notify(`Permission → ${requiredInfo.icon} ${requiredInfo.label} (session only)`, "info");
+    return undefined;
+  }
+
+  if (choice === `Allow all ${requiredInfo.icon} ${requiredInfo.label} (global)`) {
     setLevel(state, requiredLevel, true, ctx);
     ctx.ui.notify(`Permission → ${requiredInfo.icon} ${requiredInfo.label} (saved globally)`, "info");
     return undefined;
@@ -560,12 +566,18 @@ Use /permission low or /permission-mode ask to enable prompts.`
   playPermissionSound();
   const choice = await ctx.ui.select(
     message,
-    ["Allow once", `Allow all (${LEVEL_INFO["low"].icon} ${LEVEL_INFO["low"].label})`, "Cancel"]
+    ["Allow once", `Allow all ${LEVEL_INFO["low"].icon} ${LEVEL_INFO["low"].label} (session)`, `Allow all ${LEVEL_INFO["low"].icon} ${LEVEL_INFO["low"].label} (global)`, "Cancel"]
   );
 
   if (choice === "Allow once") return undefined;
 
-  if (choice === `Allow all (${LEVEL_INFO["low"].icon} ${LEVEL_INFO["low"].label})`) {
+  if (choice === `Allow all ${LEVEL_INFO["low"].icon} ${LEVEL_INFO["low"].label} (session)`) {
+    setLevel(state, "low", false, ctx);
+    ctx.ui.notify(`Permission → ${LEVEL_INFO["low"].icon} ${LEVEL_INFO["low"].label} (session only)`, "info");
+    return undefined;
+  }
+
+  if (choice === `Allow all ${LEVEL_INFO["low"].icon} ${LEVEL_INFO["low"].label} (global)`) {
     setLevel(state, "low", true, ctx);
     ctx.ui.notify(`Permission → ${LEVEL_INFO["low"].icon} ${LEVEL_INFO["low"].label} (saved globally)`, "info");
     return undefined;
