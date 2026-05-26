@@ -420,7 +420,7 @@ export function handleSessionStart(state: PermissionState, ctx: any): void {
       ctx.ui.setStatus("authority", getStatusText(state.currentLevel));
     }
     if (state.currentLevel === "bypassed") {
-      ctx.ui.notify("⚫ Permission bypassed — all checks disabled!", "warning");
+      ctx.ui.notify("⚫ Permission bypassed — dangerous commands still require confirmation", "warning");
     } else if (!isQuietMode(ctx)) {
       ctx.ui.notify(`Permission: ${LEVEL_INFO[state.currentLevel].icon} ${LEVEL_INFO[state.currentLevel].label} (use /permission to change)`, "info");
     }
@@ -436,11 +436,10 @@ export async function handleBashToolCall(
   command: string,
   ctx: any
 ): Promise<{ block: true; reason: string } | undefined> {
-  if (state.currentLevel === "bypassed") return undefined;
-
   const classification = classifyCommand(command);
 
-  // Dangerous commands - always prompt unless in block mode
+  // Dangerous commands always prompt, even at bypassed level.
+  // The "dangerous" override category is meant to be unconditional guardrails.
   if (classification.dangerous) {
     if (!hasInteractiveUI(ctx)) {
       return {
@@ -469,6 +468,9 @@ Use /permission-mode ask to enable confirmations.`
     }
     return undefined;
   }
+
+  // Non-dangerous: bypassed level skips all remaining checks
+  if (state.currentLevel === "bypassed") return undefined;
 
   // Check level
   const requiredIndex = LEVEL_INDEX[classification.level];
